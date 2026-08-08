@@ -54,35 +54,27 @@ Claude 群控、ACP 协议接入（Zed/Cursor）、Remote Control 私有部署�
 
 ---
 
-## ⚡ 快速开始
+## ⚡ 快速开始（源码构建）
 
-### 安装版
-
-```sh
-npm i -g cc-ds
-
-# bun 安装比较多问题，推荐 npm 装
-# bun i -g cc-ds
-
-cc-ds # 以 nodejs 打开
-cc-ds-bun # 以 bun 形态打开
-cc-ds update # 更新到最新版本
-```
-
-> **安装/更新失败？** 先 `npm rm -g cc-ds` 清理旧版本，再 `npm i -g cc-ds@latest`。
-
-### 源码版
+> **注意**：cc-ds 目前只通过源码构建，**未发布到 npm**，需要从本仓库编译。
 
 环境要求：最新版 [Bun](https://bun.sh/)（>= 1.3.11，`bun upgrade` 升级）
 
 ```bash
-cd /path/to/cc-ds
+git clone https://github.com/yokiautummoon/cc-ds.git
+cd cc-ds
 bun install
+
 bun run dev          # 开发模式，看到版本号 888 说明正确
 bun run build:vite   # 构建（代码分割，产物在 dist/）
 ```
 
-构建产物 bun 和 node 都可启动，发布到私有源可直接运行。
+构建产物 bun 和 node 都可启动：
+
+```sh
+./dist/claude      # 以 nodejs 打开
+./dist/claude-bun  # 以 bun 形态打开
+```
 
 ### 配置连接
 

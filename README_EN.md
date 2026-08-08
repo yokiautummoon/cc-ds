@@ -54,26 +54,27 @@ Claude cluster control, ACP integration (Zed/Cursor), Remote Control self-hostin
 
 ---
 
-## ⚡ Quick Start
+## ⚡ Quick Start (build from source)
 
-### Installed
-
-```sh
-npm i -g cc-ds
-
-# bun install can be finicky; npm is recommended
-# bun i -g cc-ds
-
-cc-ds # launch with nodejs
-cc-ds-bun # launch with bun
-cc-ds update # update to latest
-```
-
-> **Install/update failing?** First `npm rm -g cc-ds` to clean the old version, then `npm i -g cc-ds@latest`.
-
-### Source
+> **Note**: cc-ds is built from source only — it is **not published to npm**. You must compile it from this repository.
 
 Prerequisites: latest [Bun](https://bun.sh/) (>= 1.3.11, run `bun upgrade`)
+
+```bash
+git clone https://github.com/yokiautummoon/cc-ds.git
+cd cc-ds
+bun install
+
+bun run dev          # dev mode — version 888 means it works
+bun run build:vite   # build (code splitting, output to dist/)
+```
+
+The build output runs on both Bun and Node.js:
+
+```sh
+./dist/claude      # launch with nodejs
+./dist/claude-bun  # launch with bun
+```
 
 ```bash
 cd /path/to/cc-ds
