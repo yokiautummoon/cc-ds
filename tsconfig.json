@@ -1,0 +1,36 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "resolveJsonModule": true,
+    "types": ["bun"],
+    "paths": {
+      "src/*": ["./src/*"],
+      "@cc-ds/builtin-tools/*": ["./packages/builtin-tools/src/*"],
+      "@cc-ds/builtin-tools": ["./packages/builtin-tools/src/index.ts"],
+      "@cc-ds/mcp-client/*": ["./packages/mcp-client/src/*"],
+      "@cc-ds/mcp-client": ["./packages/mcp-client/src/index.ts"],
+      "@cc-ds/agent-tools/*": ["./packages/agent-tools/src/*"],
+      "@cc-ds/agent-tools": ["./packages/agent-tools/src/index.ts"],
+      "@cc-ds/weixin/*": ["./packages/weixin/src/*"],
+      "@cc-ds/weixin": ["./packages/weixin/src/index.ts"],
+      "@cc-ds/workflow-engine/*": ["./packages/workflow-engine/src/*"],
+      "@cc-ds/workflow-engine": ["./packages/workflow-engine/src/index.ts"]
+    }
+  },
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "packages/**/*.ts",
+    "packages/**/*.tsx"
+  ],
+  "exclude": ["node_modules", "packages/remote-control-server/web"]
+}
