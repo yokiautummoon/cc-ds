@@ -1,5 +1,7 @@
 # cc-ds (Claude Code - DeepSeek)
 
+**中文** | [**English**](README_EN.md)
+
 > Which Claude do you like? The open source one is the best.
 
 **cc-ds** 是对开源 **[CCB (Claude Code Best)](https://github.com/claude-code-best/claude-code)** 的深度二次开发版本，在完整保留 CCB 能力的基础上，针对 **DeepSeek V4 Flash** 与 OpenAI 协议生态做了系统性的工程优化。
