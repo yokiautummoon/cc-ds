@@ -1,242 +1,108 @@
-# Claude Code Best V5 (CCB)
-
-[![GitHub Stars](https://img.shields.io/github/stars/claude-code-best/claude-code?style=flat-square&logo=github&color=yellow)](https://github.com/claude-code-best/claude-code/stargazers)
-[![GitHub Contributors](https://img.shields.io/github/contributors/claude-code-best/claude-code?style=flat-square&color=green)](https://github.com/claude-code-best/claude-code/graphs/contributors)
-[![GitHub Issues](https://img.shields.io/github/issues/claude-code-best/claude-code?style=flat-square&color=orange)](https://github.com/claude-code-best/claude-code/issues)
-[![GitHub License](https://img.shields.io/github/license/claude-code-best/claude-code?style=flat-square)](https://github.com/claude-code-best/claude-code/blob/main/LICENSE)
-[![Last Commit](https://img.shields.io/github/last-commit/claude-code-best/claude-code?style=flat-square&color=blue)](https://github.com/claude-code-best/claude-code/commits/main)
-[![Bun](https://img.shields.io/badge/runtime-Bun-black?style=flat-square&logo=bun)](https://bun.sh/)
-[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?style=flat-square&logo=discord)](https://discord.gg/uApuzJWGKX)
+# cc-ds (Claude Code - DeepSeek)
 
 > Which Claude do you like? The open source one is the best.
 
-牢 A (Anthropic) 官方 [Claude Code](https://docs.anthropic.com/en/docs/claude-code) 完整复原的工程化项目。虽然很难绷, 但是它叫做 CCB(踩踩背)... 而且, 我们实现了企业版或者需要登陆 Claude 账号才能使用的特性, 并在此基础上扩展了更多好玩的特性。
+**cc-ds** 是对开源 **[CCB (Claude Code Best)](https://github.com/claude-code-best/claude-code)** 的深度二次开发版本，在完整保留 CCB 能力的基础上，针对 **DeepSeek V4 Flash** 与 OpenAI 协议生态做了系统性的工程优化。
 
-[Peri Code](https://github.com/KonghaYao/peri)：Claude Code 兼容的 Rust Agent，多年大模型经验匠心制作，国内大模型（DeepSeek/GLM）精调，CPU/内存极致优化，在开发版/树莓派上也能跑 CC 一样的体验。
+## 原版 CCB 是什么
 
-[文档在这里](https://ccb.agent-aura.top/) | [留影文档在这里](./Friends.md) | [Discord 群组，群主在线答疑](https://discord.gg/uApuzJWGKX)
+[CCB (Claude Code Best)](https://github.com/claude-code-best/claude-code) 是 Anthropic 官方 [Claude Code](https://docs.anthropic.com/en/docs/claude-code) 的开源复原工程——实现了官方需要企业版或 Claude 账号登录才能使用的特性，并扩展了群控、ACP、Remote Control、多模型供应商兼容等能力。它是一个可自由部署、不受官方账号限制的 Claude Code 替代品。
 
-| 特性                        | 说明                                                                                                                         | 文档                                                                                                                                      |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| **Claude 群控技术**         | Pipe IPC 多实例协作：同机 main/sub 自动编排 + LAN 跨机器零配置发现与通讯，`/pipes` 选择面板 + `Shift+↓` 交互 + 消息广播路由 | [Pipe IPC](https://ccb.agent-aura.top/docs/features/uds-inbox) / [LAN](https://ccb.agent-aura.top/docs/features/lan-pipes)                |
-| **ACP 协议一等一支持**      | 支持接入 Zed、Cursor 等 IDE，支持会话恢复、Skills、权限桥接                                                                  | [文档](https://ccb.agent-aura.top/docs/features/acp-zed)                                                                                  |
-| **Remote Control 私有部署** | Docker 自托管远程界面, 可以手机上看 CC                                                                                       | [文档](https://ccb.agent-aura.top/docs/features/remote-control-self-hosting)                                                              |
-| **Langfuse 监控**           | 企业级 Agent 监控, 可以清晰看到每次 agent loop 细节, 可以一键转化为数据集                                                    | [文档](https://ccb.agent-aura.top/docs/features/langfuse-monitoring)                                                                      |
-| **Web Search**              | 内置网页搜索工具, 支持 bing 和 brave 搜索                                                                                    | [文档](https://ccb.agent-aura.top/docs/features/web-browser-tool)                                                                         |
-| **Poor Mode**               | 穷鬼模式，关闭记忆提取和键入建议,大幅度减少并发请求                                                                          | /poor 可以开关                                                                                                                            |
-| **Channels 频道通知**       | MCP 服务器推送外部消息到会话（飞书/Slack/Discord/微信等），`--channels plugin:name@marketplace` 启用                         | [文档](https://ccb.agent-aura.top/docs/features/channels)                                                                                 |
-| **自定义模型供应商**        | OpenAI/Anthropic/Gemini/Grok 兼容  (`/login`)                                                                                          | [文档](https://ccb.agent-aura.top/docs/features/all-features-guide)                                                                        |
-| Voice Mode                  | 语音输入，支持豆包语言输入（`/voice doubao`）                                                                   | [文档](https://ccb.agent-aura.top/docs/features/voice-mode)                                                                               |
-| Computer Use                | 屏幕截图、键鼠控制                                                                                                           | [文档](https://ccb.agent-aura.top/docs/features/computer-use)                                                                             |
-| Chrome Use                  | 浏览器自动化、表单填写、数据抓取                                                                                             | [自托管](https://ccb.agent-aura.top/docs/features/chrome-use-mcp) [原生版](https://ccb.agent-aura.top/docs/features/claude-in-chrome-mcp) |
-| Sentry                      | 企业级错误追踪                                                                                                               | [文档](https://ccb.agent-aura.top/docs/internals/sentry-setup)                                                                            |
-| GrowthBook                  | 企业级特性开关                                                                                                               | [文档](https://ccb.agent-aura.top/docs/internals/growthbook-adapter)                                                                      |
-| /dream 记忆整理             | 自动整理和优化记忆文件                                                                                                       | [文档](https://ccb.agent-aura.top/docs/features/auto-dream)                                                                               |
+## cc-ds 的改良
 
-- 🚀 [想要启动项目](#-快速开始源码版)
-- 🐛 [想要调试项目](#vs-code-调试)
-- 📖 [想要学习项目](#teach-me-学习项目)
+cc-ds 在 CCB 基础上，核心聚焦 **DeepSeek V4 生态与 OpenAI 协议**做了这些改进：
 
-## ⚡ 快速开始(安装版)
+### 🚀 DeepSeek V4 深度优化
+针对 DeepSeek V4 Flash 逐层精调请求管线，最大化性能并压低 token 消耗：
 
-不用克隆仓库, 从 NPM 下载后, 直接使用
+- **缓存命中率最大化** — 重构 system prompt 结构，适配 DeepSeek 缓存机制，重复请求命中缓存
+- **系统提示词裁剪** — 精简内置 prompt（intro / doing-tasks / actions 去重合并），减少无效 token
+- **Caveman 输出压缩** — 用紧凑通信规则替换冗长的输出效率说明，产出更精简
+- **原生 vLLM Base URL 支持** — 开箱即用对接任意 vLLM 部署
+- **默认快速模式** — 开箱即为低延迟优化的默认行为
+
+### 🔌 OpenAI 协议优先
+cc-ds **原生接受 OpenAI 格式的 baseurl**——任意提供 OpenAI Chat Completions 兼容接口的端点（DeepSeek、vLLM、Ollama、任意模型的 OpenAI 代理）都能直接对接，无需 Anthropic 官方账号：
 
 ```sh
-npm i -g claude-code-best
-
-# bun 安装比较多问题, 推荐 npm 装
-# bun  i -g claude-code-best
-# bun pm -g trust claude-code-best @claude-code-best/mcp-chrome-bridge
-
-ccb # 以 nodejs 打开 claude code
-ccb-bun # 以 bun 形态打开
-ccb update # 更新到最新版本
-CLAUDE_BRIDGE_BASE_URL=https://remote-control.claude-code-best.win/ CLAUDE_BRIDGE_OAUTH_TOKEN=test-my-key ccb --remote-control # 我们有自部署的远程控制
+export CLAUDE_CODE_USE_OPENAI=1
+export OPENAI_BASE_URL=https://your-endpoint/v1
+export OPENAI_API_KEY=sk-xxx
+export OPENAI_MODEL=your-model-id
+cc-ds
 ```
 
-> **安装/更新失败？** 先 `npm rm -g claude-code-best` 清理旧版本，再 `npm i -g claude-code-best@latest`。仍失败则指定版本号：`npm i -g claude-code-best@<版本号>`
+同时完整保留 CCB 的多供应商兼容（Anthropic 直连 / Bedrock / Vertex / Foundry / Gemini / Grok），`/login` 自由切换。
 
-## ⚡ 快速开始(源码版)
+### ⚙️ env 热更新配置
+构建版支持 dist 同目录 `cc-ds.env` 免重建改连接参数，优先级：**环境变量 > env 文件 > 内置默认**：
 
-### ⚙️ 环境要求
-
-一定要最新版本的 bun 啊, 不然一堆奇奇怪怪的 BUG!!! bun upgrade!!!
-
-- 📦 [Bun](https://bun.sh/) >= 1.3.11
-
-**安装 Bun：**
-
-```bash
-# Linux 和 macOS
-curl -fsSL https://bun.sh/install | bash
-
-# Windows (PowerShell)
-powershell -c "irm bun.sh/install.ps1 | iex"
+```sh
+cp dist/cc-ds.env.example dist/cc-ds.env
+# 编辑 dist/cc-ds.env，填入 DEEPSEEK_API_KEY 等，重启即生效
 ```
 
-**安装后的操作：**
+### 🛠 工程化改良
+- **工作流引擎** — workflow 编排（parallel/pipeline/phase/log），SQLite 持久化，重启恢复与 resume
+- **DAG 会话编排** — SQLite 持久化任务编排，多步骤任务自动流转
+- **记忆系统** — Recall/Retain + 共享 memory.db，/dream 自动整理
+- **内容缓存 + 混合检索** — Brotli 缓存 + BM25 文本检索与代码图混合
+- **上下文过滤** — 意图驱动输出过滤，低相关分段替换占位符，显著省 token
 
-1. **让当前终端识别 `bun` 命令**
+### ✨ 完整保留 CCB 特性
+Claude 群控、ACP 协议接入（Zed/Cursor）、Remote Control 私有部署、Langfuse 监控、Web Search/WebFetch 多引擎、Poor Mode、Channels 频道通知、微信集成、Voice Mode、Computer Use、Chrome Use 等能力全部保留。
 
-   安装脚本会把 `~/.bun/bin` 写入对应的 shell 配置文件。macOS 默认 zsh 环境通常会看到：
+---
 
-   ```text
-   Added "~/.bun/bin" to $PATH in "~/.zshrc"
-   ```
+## ⚡ 快速开始
 
-   可以按安装脚本提示重启当前 shell：
+### 安装版
 
-   ```bash
-   exec /bin/zsh
-   ```
+```sh
+npm i -g cc-ds
 
-   如果你使用 bash，重新加载 bash 配置：
+# bun 安装比较多问题，推荐 npm 装
+# bun i -g cc-ds
 
-   ```bash
-   source ~/.bashrc
-   ```
+cc-ds # 以 nodejs 打开
+cc-ds-bun # 以 bun 形态打开
+cc-ds update # 更新到最新版本
+```
 
-   Windows PowerShell 用户关闭并重新打开 PowerShell 即可。
+> **安装/更新失败？** 先 `npm rm -g cc-ds` 清理旧版本，再 `npm i -g cc-ds@latest`。
 
-2. **验证 Bun 是否可用**
+### 源码版
 
-   ```bash
-   bun --help
-   bun --version
-   ```
-
-3. **如果已经安装过 Bun，更新到最新版本**
-
-   ```bash
-   bun upgrade
-   ```
-
-- ⚙️ 常规的配置 CC 的方式, 各大提供商都有自己的配置方式
-
-### 📍 命令执行位置
-
-- 安装或检查 Bun 的命令可以在任意目录执行：
-  `curl -fsSL https://bun.sh/install | bash`、`bun --help`、`bun --version`、`bun upgrade`
-- 安装本项目依赖、启动开发模式、构建项目时，必须先进入本仓库根目录，也就是包含 `package.json` 的目录。
-
-### 📥 安装
+环境要求：最新版 [Bun](https://bun.sh/)（>= 1.3.11，`bun upgrade` 升级）
 
 ```bash
-cd /path/to/claude-code
+cd /path/to/cc-ds
 bun install
+bun run dev          # 开发模式，看到版本号 888 说明正确
+bun run build:vite   # 构建（代码分割，产物在 dist/）
 ```
 
-### ▶️ 运行
+构建产物 bun 和 node 都可启动，发布到私有源可直接运行。
 
-```bash
-# 开发模式, 看到版本号 888 说明就是对了
-bun run dev
+### 配置连接
 
-# 构建
-bun run build
-```
-
-构建采用 code splitting 多文件打包（`build.ts`），产物输出到 `dist/` 目录（入口 `dist/cli.js` + 约 450 个 chunk 文件）。
-
-构建出的版本 bun 和 node 都可以启动, 你 publish 到私有源可以直接启动
-
-如果遇到 bug 请直接提一个 issues, 我们优先解决
-
-### 👤 新人配置 /login
-
-首次运行后，在 REPL 中输入 `/login` 命令进入登录配置界面，选择 **Anthropic Compatible** 即可对接第三方 API 兼容服务（无需 Anthropic 官方账号）。
-选择 OpenAI 和 Gemini 对应的栏目都是支持相应协议的
-
-需要填写的字段：
-
-| 📌 字段      | 📝 说明       | 💡 示例                      |
-| ------------ | ------------- | ---------------------------- |
-| Base URL     | API 服务地址  | `https://api.example.com/v1` |
-| API Key      | 认证密钥      | `sk-xxx`                     |
-| Haiku Model  | 快速模型 ID   | `claude-haiku-4-5-20251001`  |
-| Sonnet Model | 均衡模型 ID   | `claude-sonnet-4-6`          |
-| Opus Model   | 高性能模型 ID | `claude-opus-4-6`            |
-
-- ⌨️ **Tab / Shift+Tab** 切换字段，**Enter** 确认并跳到下一个，最后一个字段按 Enter 保存
-
-> ℹ️ 支持所有 Anthropic API 兼容服务（如 OpenRouter、AWS Bedrock 代理等），只要接口兼容 Messages API 即可。
+运行 `cc-ds` 后输入 `/login` 选择协议（OpenAI Compatible / Anthropic Compatible / Gemini / Grok），或见上文「OpenAI 协议优先」设置环境变量。
 
 ## Feature Flags
 
-所有功能开关通过 `FEATURE_<FLAG_NAME>=1` 环境变量启用，例如：
+所有功能开关通过 `FEATURE_<FLAG_NAME>=1` 环境变量启用：
 
 ```bash
 FEATURE_BUDDY=1 FEATURE_FORK_SUBAGENT=1 bun run dev
 ```
 
-各 Feature 的详细说明见 [`docs/features/`](docs/features/) 目录，欢迎投稿补充。
-
-## VS Code 调试
-
-TUI (REPL) 模式需要真实终端，无法直接通过 VS Code launch 启动调试。使用 **attach 模式**：
-
-### 步骤
-
-1. **终端启动 inspect 服务**：
-
-   ```bash
-   bun run dev:inspect
-   ```
-
-   会输出类似 `ws://localhost:8888/xxxxxxxx` 的地址。
-2. **VS Code 附着调试器**：
-
-   - 在 `src/` 文件中打断点
-   - F5 → 选择 **"Attach to Bun (TUI debug)"**
-
-## Teach Me 学习项目
-
-我们新加了一个 teach-me skills, 通过问答式引导帮你理解这个项目的任何模块。(调整 [sigma skill 而来](https://github.com/sanyuan0704/sanyuan-skills))
-
-```bash
-# 在 REPL 中直接输入
-/teach-me Claude Code 架构
-/teach-me React Ink 终端渲染 --level beginner
-/teach-me Tool 系统 --resume
-```
-
-### 它能做什么
-
-- **诊断水平** — 自动评估你对相关概念的掌握程度，跳过已知的、聚焦薄弱的
-- **构建学习路径** — 将主题拆解为 5-15 个原子概念，按依赖排序逐步推进
-- **苏格拉底式提问** — 用选项引导思考，而非直接给答案
-- **错误概念追踪** — 发现并纠正深层误解
-- **断点续学** — `--resume` 从上次进度继续
-
-### 学习记录
-
-学习进度保存在 `.claude/skills/teach-me/` 目录下，支持跨主题学习者档案。
+各 Feature 详细说明见 [`docs/features/`](docs/features/)。
 
 ## 相关文档及网站
 
-- **在线文档（Mintlify）**: [ccb.agent-aura.top](https://ccb.agent-aura.top/) — 文档源码位于 [`docs/`](docs/) 目录，欢迎投稿 PR
-- **DeepWiki**: [https://deepwiki.com/claude-code-best/claude-code](https://deepwiki.com/claude-code-best/claude-code)
-
-## Contributors
-
-<a href="https://github.com/claude-code-best/claude-code/graphs/contributors">
-  <img src="contributors.svg" alt="Contributors" />
-</a>
-
-## Star History
-
-<a href="https://www.star-history.com/?repos=claude-code-best%2Fclaude-code&type=date&legend=top-left">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/image?repos=claude-code-best/claude-code&type=date&theme=dark&legend=top-left" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/image?repos=claude-code-best/claude-code&type=date&legend=top-left" />
-   <img alt="Star History Chart" src="https://api.star-history.com/image?repos=claude-code-best/claude-code&type=date&legend=top-left" />
- </picture>
-</a>
-
-## 致谢
-
-- [doubaoime-asr](https://github.com/starccy/doubaoime-asr) — 豆包 ASR 语音识别 SDK，为 Voice Mode 提供无需 Anthropic OAuth 的语音输入方案
+- **在线文档**: [cc-ds.agent-aura.top](https://cc-ds.agent-aura.top/) — 文档源码在 [`docs/`](docs/)
+- **项目知识库 (wiki)**: [`wiki/`](wiki/) — 模块/概念/架构/决策/手册
 
 ## 许可证
 
-本项目仅供学习研究用途。Claude Code 的所有权利归 [Anthropic](https://www.anthropic.com/) 所有。
+本项目仅供学习研究用途。cc-ds 的所有权利归 [Anthropic](https://www.anthropic.com/) 所有。

@@ -1,211 +1,108 @@
-# Claude Code Best V5 (CCB)
-
-[![GitHub Stars](https://img.shields.io/github/stars/claude-code-best/claude-code?style=flat-square&logo=github&color=yellow)](https://github.com/claude-code-best/claude-code/stargazers)
-[![GitHub Contributors](https://img.shields.io/github/contributors/claude-code-best/claude-code?style=flat-square&color=green)](https://github.com/claude-code-best/claude-code/graphs/contributors)
-[![GitHub Issues](https://img.shields.io/github/issues/claude-code-best/claude-code?style=flat-square&color=orange)](https://github.com/claude-code-best/claude-code/issues)
-[![GitHub License](https://img.shields.io/github/license/claude-code-best/claude-code?style=flat-square)](https://github.com/claude-code-best/claude-code/blob/main/LICENSE)
-[![Last Commit](https://img.shields.io/github/last-commit/claude-code-best/claude-code?style=flat-square&color=blue)](https://github.com/claude-code-best/claude-code/commits/main)
-[![Bun](https://img.shields.io/badge/runtime-Bun-black?style=flat-square&logo=bun)](https://bun.sh/)
+# cc-ds (Claude Code - DeepSeek)
 
 > Which Claude do you like? The open source one is the best.
 
-A reverse-engineered / decompiled source restoration of Anthropic's official [Claude Code](https://docs.anthropic.com/en/docs/claude-code) CLI tool. The goal is to reproduce most of Claude Code's functionality and engineering capabilities. It's abbreviated as CCB.
+**cc-ds** is a deep second-generation fork of the open-source **[CCB (Claude Code Best)](https://github.com/claude-code-best/claude-code)**. It keeps all of CCB's capabilities while adding systematic engineering optimizations for the **DeepSeek V4 Flash** ecosystem and OpenAI protocols.
 
-[Documentation (Chinese)](https://ccb.agent-aura.top/) — PR contributions welcome.
+## What is the original CCB
 
-Sponsor placeholder.
+[CCB (Claude Code Best)](https://github.com/claude-code-best/claude-code) is an open-source restoration of Anthropic's official [Claude Code](https://docs.anthropic.com/en/docs/claude-code) — implementing features that require the official enterprise tier or a Claude account login, and extending with cluster control, ACP, Remote Control, multi-provider compatibility, and more. It's a freely deployable, account-free alternative to Claude Code.
 
-- [x] v1: Basic runability and type checking pass
-- [x] V2: Complete engineering infrastructure
-  - [ ] Biome formatting may not be implemented first to avoid code conflicts
-  - [x] Build pipeline complete, output runnable on both Node.js and Bun
-- [x] V3: Extensive documentation and documentation site improvements
-- [x] V4: Large-scale test suite for improved stability
-  - [x] Buddy pet feature restored [Docs](https://ccb.agent-aura.top/docs/features/buddy)
-  - [x] Auto Mode restored [Docs](https://ccb.agent-aura.top/docs/safety/auto-mode)
-  - [x] All features now configurable via environment variables instead of `bun --feature`
-- [x] V5: Enterprise-grade monitoring/reporting, missing tools补全, restrictions removed
-  - [x] Removed anti-distillation code
-  - [x] Web search capability (using Bing) [Docs](https://ccb.agent-aura.top/docs/features/web-browser-tool)
-  - [x] Debug mode support [Docs](https://ccb.agent-aura.top/docs/features/debug-mode)
-  - [x] Disabled auto-updates
-  - [x] Custom Sentry error reporting support [Docs](https://ccb.agent-aura.top/docs/internals/sentry-setup)
-  - [x] Custom GrowthBook support (GB is open source — configure your own feature flag platform) [Docs](https://ccb.agent-aura.top/docs/internals/growthbook-adapter)
-  - [x] Custom login mode — configure Claude models your way
-- [ ] V6: Large-scale refactoring, full modular packaging
-  - [ ] V6 will be a new branch; main branch will be archived as a historical version
+## What cc-ds improves
 
-> I don't know how long this project will survive. Star + Fork + git clone + .zip is the safest bet.
->
-> This project updates rapidly — Opus continuously optimizes in the background, with new changes almost every few hours.
->
-> Claude has burned over $1000, out of budget, switching to GLM to continue; @zai-org GLM 5.1 is quite capable.
+cc-ds focuses on the **DeepSeek V4 ecosystem and OpenAI protocols**, building on top of CCB:
 
-## Quick Start
+### 🚀 DeepSeek V4 deep optimization
+The request pipeline is tuned layer-by-layer for DeepSeek V4 Flash, maximizing performance and cutting token usage:
 
-### Prerequisites
+- **Maximize cache hit rate** — restructured system prompt to match DeepSeek's cache mechanism; repeated requests hit cache
+- **System prompt pruning** — streamlined built-in prompts (intro / doing-tasks / actions de-duplicated and merged) to cut wasted tokens
+- **Caveman output compression** — replaces verbose output-efficiency instructions with compact communication rules for terser output
+- **Native vLLM Base URL support** — connects out of the box to any vLLM deployment
+- **Default fast mode** — low-latency-optimized defaults out of the box
 
-Make sure you're on the latest version of Bun, otherwise you'll run into all sorts of weird bugs. Run `bun upgrade`!
+### 🔌 OpenAI-protocol first
+cc-ds **natively accepts OpenAI-format base URLs** — any endpoint exposing an OpenAI Chat Completions-compatible interface (DeepSeek, vLLM, Ollama, OpenAI proxies for any model) connects directly, with no Anthropic account required:
 
-- [Bun](https://bun.sh/) >= 1.3.11
-
-**Install Bun:**
-
-```bash
-# Linux and macOS
-curl -fsSL https://bun.sh/install | bash
-
-# Windows (PowerShell)
-powershell -c "irm bun.sh/install.ps1 | iex"
+```sh
+export CLAUDE_CODE_USE_OPENAI=1
+export OPENAI_BASE_URL=https://your-endpoint/v1
+export OPENAI_API_KEY=sk-xxx
+export OPENAI_MODEL=your-model-id
+cc-ds
 ```
 
-**Post-installation steps:**
+Full multi-provider support from CCB is preserved (Anthropic direct / Bedrock / Vertex / Foundry / Gemini / Grok), switchable via `/login`.
 
-1. **Make `bun` available in the current terminal**
+### ⚙️ Hot-reload env config
+The built version reads a `cc-ds.env` next to dist — change connection params without rebuilding. Priority: **env var > env file > built-in default**:
 
-   The installer adds `~/.bun/bin` to the matching shell configuration file. On macOS with the default zsh shell, you may see:
+```sh
+cp dist/cc-ds.env.example dist/cc-ds.env
+# edit dist/cc-ds.env, fill in DEEPSEEK_API_KEY etc., restart to apply
+```
 
-   ```text
-   Added "~/.bun/bin" to $PATH in "~/.zshrc"
-   ```
+### 🛠 Engineering improvements
+- **Workflow engine** — workflow orchestration (parallel/pipeline/phase/log), SQLite persistence, restart recovery & resume
+- **DAG sessions** — SQLite-persisted task orchestration, automatic multi-step flow
+- **Memory system** — Recall/Retain + shared memory.db, /dream auto-organizes
+- **Content cache + hybrid search** — Brotli cache + BM25 text & code-graph hybrid
+- **Context filtering** — intent-driven output filtering, placeholder substitution for low-relevance segments, big token savings
 
-   Restart the current shell as the installer suggests:
+### ✨ Full CCB features preserved
+Claude cluster control, ACP integration (Zed/Cursor), Remote Control self-hosting, Langfuse monitoring, Web Search/WebFetch engines, Poor Mode, Channels notifications, WeChat integration, Voice Mode, Computer Use, Chrome Use — all kept.
 
-   ```bash
-   exec /bin/zsh
-   ```
+---
 
-   If you use bash, reload the bash configuration:
+## ⚡ Quick Start
 
-   ```bash
-   source ~/.bashrc
-   ```
+### Installed
 
-   Windows PowerShell users can close and reopen PowerShell.
+```sh
+npm i -g cc-ds
 
-2. **Verify that Bun is available:**
-   ```bash
-   bun --help
-   bun --version
-   ```
+# bun install can be finicky; npm is recommended
+# bun i -g cc-ds
 
-3. **Update to latest version (if already installed):**
-   ```bash
-   bun upgrade
-   ```
+cc-ds # launch with nodejs
+cc-ds-bun # launch with bun
+cc-ds update # update to latest
+```
 
-- Standard Claude Code configuration — each provider has its own setup method
+> **Install/update failing?** First `npm rm -g cc-ds` to clean the old version, then `npm i -g cc-ds@latest`.
 
-### Command Execution Location
+### Source
 
-- Bun installation and checking commands can be run from any directory:
-  `curl -fsSL https://bun.sh/install | bash`, `bun --help`, `bun --version`, `bun upgrade`
-- Project dependency installation, development mode, and builds must be run from this repository root, the directory containing `package.json`.
-
-### Install
+Prerequisites: latest [Bun](https://bun.sh/) (>= 1.3.11, run `bun upgrade`)
 
 ```bash
-cd /path/to/claude-code
+cd /path/to/cc-ds
 bun install
+bun run dev          # dev mode — version 888 means it works
+bun run build:vite   # build (code splitting, output to dist/)
 ```
 
-### Run
+The build output runs on both Bun and Node.js — publish to a private registry and run directly.
 
-```bash
-# Dev mode — if you see version 888, it's working
-bun run dev
+### Configure connection
 
-# Build
-bun run build
-```
-
-The build uses code splitting (`build.ts`), outputting to `dist/` (entry `dist/cli.js` + ~450 chunk files).
-
-The build output runs on both Bun and Node.js — you can publish to a private registry and run directly.
-
-If you encounter a bug, please open an issue — we'll prioritize it.
-
-### First-time Setup /login
-
-After the first run, enter `/login` in the REPL to access the login configuration screen. Select **Anthropic Compatible** to connect to third-party API-compatible services (no Anthropic account required).
-
-Fields to fill in:
-
-| Field | Description | Example |
-|-------|-------------|---------|
-| Base URL | API service URL | `https://api.example.com/v1` |
-| API Key | Authentication key | `sk-xxx` |
-| Haiku Model | Fast model ID | `claude-haiku-4-5-20251001` |
-| Sonnet Model | Balanced model ID | `claude-sonnet-4-6` |
-| Opus Model | High-performance model ID | `claude-opus-4-6` |
-
-- **Tab / Shift+Tab** to switch fields, **Enter** to confirm and move to the next, press Enter on the last field to save
-- Model fields auto-fill from current environment variables
-- Configuration saves to `~/.claude/settings.json` under the `env` key, effective immediately
-
-You can also edit `~/.claude/settings.json` directly:
-
-```json
-{
-  "env": {
-    "ANTHROPIC_BASE_URL": "https://api.example.com/v1",
-    "ANTHROPIC_AUTH_TOKEN": "sk-xxx",
-    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "claude-haiku-4-5-20251001",
-    "ANTHROPIC_DEFAULT_SONNET_MODEL": "claude-sonnet-4-6",
-    "ANTHROPIC_DEFAULT_OPUS_MODEL": "claude-opus-4-6"
-  }
-}
-```
-
-> Supports all Anthropic API-compatible services (e.g., OpenRouter, AWS Bedrock proxies, etc.) as long as the interface is compatible with the Messages API.
+Run `cc-ds` and enter `/login` to pick a protocol (OpenAI Compatible / Anthropic Compatible / Gemini / Grok), or set env vars as shown in "OpenAI-protocol first".
 
 ## Feature Flags
 
-All feature toggles are enabled via `FEATURE_<FLAG_NAME>=1` environment variables, for example:
+All feature toggles are enabled via `FEATURE_<FLAG_NAME>=1` environment variables:
 
 ```bash
 FEATURE_BUDDY=1 FEATURE_FORK_SUBAGENT=1 bun run dev
 ```
 
-See [`docs/features/`](docs/features/) for detailed descriptions of each feature. Contributions welcome.
-
-## VS Code Debugging
-
-The TUI (REPL) mode requires a real terminal and cannot be launched directly via VS Code's launch config. Use **attach mode**:
-
-### Steps
-
-1. **Start inspect server in terminal**:
-   ```bash
-   bun run dev:inspect
-   ```
-   This outputs an address like `ws://localhost:8888/xxxxxxxx`.
-
-2. **Attach debugger from VS Code**:
-   - Set breakpoints in `src/` files
-   - Press F5 → select **"Attach to Bun (TUI debug)"**
+See [`docs/features/`](docs/features/) for details.
 
 ## Documentation & Links
 
-- **Online docs (Mintlify)**: [ccb.agent-aura.top](https://ccb.agent-aura.top/) — source in [`docs/`](docs/), PR contributions welcome
-- **DeepWiki**: https://deepwiki.com/claude-code-best/claude-code
-
-## Contributors
-
-<a href="https://github.com/claude-code-best/claude-code/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=claude-code-best/claude-code" />
-</a>
-
-## Star History
-
-<a href="https://www.star-history.com/?repos=claude-code-best%2Fclaude-code&type=date&legend=top-left">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/image?repos=claude-code-best%2Fclaude-code&type=date&theme=dark&legend=top-left" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/image?repos=claude-code-best%2Fclaude-code&type=date&legend=top-left" />
-   <img alt="Star History Chart" src="https://api.star-history.com/image?repos=claude-code-best%2Fclaude-code&type=date&legend=top-left" />
- </picture>
-</a>
+- **Online docs**: [cc-ds.agent-aura.top](https://cc-ds.agent-aura.top/) — source in [`docs/`](docs/)
+- **Project wiki**: [`wiki/`](wiki/) — modules/concepts/architecture/decisions/runbooks
 
 ## License
 
-This project is for educational and research purposes only. All rights to Claude Code belong to [Anthropic](https://www.anthropic.com/).
+This project is for educational and research purposes only. All rights to cc-ds belong to [Anthropic](https://www.anthropic.com/).
